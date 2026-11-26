@@ -193,6 +193,9 @@ const KEYS = {
   D: { n: "Caminata y espalda", sub: "Opcional · 30 min", opt: 1, ex: [], fin: "" }
 };
 const LEGK = { A: 1, C: 1, T1: 1 };
+// búsqueda en YouTube de cada ejercicio (en español)
+const YT = { goblet: "sentadilla goblet con mancuerna técnica", rdl: "peso muerto rumano con mancuernas técnica", hipthrust: "hip thrust con mancuerna en casa apoyada en silla", split: "zancada estática split squat técnica", latwalk: "caminata lateral con banda elástica glúteo", stepdown: "step down lento rodilla ejercicio", row: "remo a una mano con mancuerna apoyado en silla", floorpress: "press de pecho en el suelo con mancuernas", ohp: "press de hombros sentada con mancuernas técnica", curl: "curl de bíceps con mancuernas técnica correcta", pullapart: "aperturas con banda elástica pull apart", pushup: "flexiones progresión inclinadas de rodillas", plank: "plancha abdominal técnica correcta", sideplank: "plancha lateral técnica principiantes", wheel: "rueda abdominal de rodillas principiantes", stepup: "subida al step con mancuernas técnica", sbridge: "puente de glúteo a una pierna técnica", sumo: "peso muerto sumo con una mancuerna", kickback: "patada de glúteo con banda en cuadrupedia" };
+function ytUrl(ex) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(YT[ex] || EX[ex].n + " técnica"); }
 const WARM = ["1 min marchando en el sitio", "8 gato-vaca en 4 apoyos", "10 puentes de glúteo", "10 sentadillas al aire lentas", "10 círculos de brazos hacia cada lado", "8 giros de tronco de pie"];
 const COOL = ["Cadera: rodilla en el piso, la otra pierna adelante, 30 s por lado", "Parte de atrás de la pierna: sentada, pierna estirada, 30 s por lado", "Pecho: brazo en el marco de una puerta, 30 s por lado", "Postura del niño: 30 s respirando"];
 const PAUSA = ["Gato-vaca: 8 lentos", "Rodilla en el piso, empuja la cadera adelante: 30 s por lado", "En 4 apoyos, abre un brazo hacia el techo girando el pecho: 6 por lado", "De pie, manos en la cintura, lleva el pecho al techo: 5 lentas", "Sentadilla profunda sostenida, agarrada de la silla: 30 s"];
@@ -451,13 +454,26 @@ function guide() {
   openModal("Contar proteína en 3 pasos", '<ol><li><b>Cada vez que comas</b>, abre "Agregar lo que comiste" y toca <b>+</b> en lo que comiste. Si comiste media porción, toca <b>½</b>.</li><li><b>Tu mano es la medida:</b> una porción de pollo o carne del tamaño de tu palma son unos 100 g.</li><li><b>Proteína en cada comida:</b> huevos en el desayuno, carne o pollo en el almuerzo, yogur o queso en las onces, y algo en la comida. Así llegas a ' + PROT + ' g sin esfuerzo.</li></ol><div class="care">¿Por qué 100 g? Para bajar grasa sin perder músculo, lo ideal es 1,6–2 g por kg de peso. Con 59 kg, 100 g es tu número.</div><button class="btn" style="margin-top:14px" onclick="closeModal()">Entendido 🐾</button>');
   S.guide = true; save();
 }
-function tech(ex) { const E = EX[ex]; openModal(E.n, "<ol>" + E.c.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" + (E.k ? '<div class="care">' + esc(E.k) + "</div>" : "")); }
+function tech(ex) { const E = EX[ex]; openModal(E.n, "<ol>" + E.c.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" + (E.k ? '<div class="care">' + esc(E.k) + "</div>" : "") + '<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="' + ytUrl(ex) + '" target="_blank" rel="noopener">▶ Ver videos en YouTube</a><p class="sm mu" style="margin-top:6px;text-align:center">Elige uno corto y fíjate en la postura, no en el peso.</p>'); }
 
 // ═══════════════════════════════════════════
 //  PLAN
 // ═══════════════════════════════════════════
+function planOverview(open) {
+  const ser = function (a) { return a.map(function (x, i) { return x ? (i === 0 && x > 2 ? "2→" + x : x) : "–"; }).join("/"); };
+  let h = '<details class="list"' + (open ? " open" : "") + '><summary>Cómo es tu plan <span>' + (open ? "" : "ver ▾") + '</span></summary>';
+  h += '<p class="sm mu" style="padding:10px 0 4px">A la derecha: series en cada fase (Despertar/Construir/Fuerte/Brillar) × repeticiones. "2→3" = 2 series las dos primeras semanas y luego 3. Las repeticiones y el peso salen de tus pruebas y suben solos cuando marcas "Completé todo".</p>';
+  ["A", "B", "C"].forEach(function (k) {
+    const K = KEYS[k];
+    h += '<div style="padding:10px 0 2px;font-weight:800;color:var(--deep)">' + K.n + ' <span class="sm mu" style="font-weight:500">· 45 min</span></div>' + K.ex.map(function (e) { const E = EX[e[0]]; return '<div class="li" onclick="tech(\'' + e[0] + '\')" style="cursor:pointer"><span>' + esc(E.n) + ' <span class="mu">ⓘ</span></span><b>' + ser(e[1]) + " × " + E.rr[0] + "-" + E.rr[1] + (E.time ? " s" : "") + "</b></div>"; }).join("") + '<p class="sm mu" style="padding:6px 0">' + esc(K.fin) + "</p>";
+  });
+  h += '<div style="padding:10px 0 2px;font-weight:800;color:var(--deep)">Opcional · Caminata y espalda</div><p class="sm mu" style="padding-bottom:8px">20-30 min caminando y la Pausa Bonita dos veces.</p>';
+  h += '<div style="padding:10px 0 2px;font-weight:800;color:var(--deep)">Pruebas</div><p class="sm mu" style="padding-bottom:10px">Al inicio y en las semanas 4, 8, 12 y 16: piernas, tren superior, y corazón con medidas. Esas semanas reemplazan las sesiones normales.</p></details>';
+  return h;
+}
 function renderPlan() {
   let h = '<div class="card"><b>Tu plan</b><p class="sm mu" style="margin-top:4px">Semana 0 de pruebas y luego 16 semanas. Cada semana: 3 sesiones el día que puedas (piernas, tren superior y glúteos) y una caminata opcional. En las semanas 4, 8, 12 y 16 repites las pruebas.</p></div>';
+  h += planOverview(!S.start);
   if (!S.start) return ($("p-plan").innerHTML = h + '<div class="card sm mu">Cuando termines las 3 pruebas, aquí aparecen tus 16 semanas con fechas.</div>');
   for (let w = 0; w < WEEKS; w++) {
     const wi = weekInfo(w), ws = addD(S.start, w * 7);
