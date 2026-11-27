@@ -195,6 +195,13 @@ const KEYS = {
 const LEGK = { A: 1, C: 1, T1: 1 };
 // búsqueda en YouTube de cada ejercicio (en español)
 const YT = { goblet: "sentadilla goblet con mancuerna técnica", rdl: "peso muerto rumano con mancuernas técnica", hipthrust: "hip thrust con mancuerna en casa apoyada en silla", split: "zancada estática split squat técnica", latwalk: "caminata lateral con banda elástica glúteo", stepdown: "step down lento rodilla ejercicio", row: "remo a una mano con mancuerna apoyado en silla", floorpress: "press de pecho en el suelo con mancuernas", ohp: "press de hombros sentada con mancuernas técnica", curl: "curl de bíceps con mancuernas técnica correcta", pullapart: "aperturas con banda elástica pull apart", pushup: "flexiones progresión inclinadas de rodillas", plank: "plancha abdominal técnica correcta", sideplank: "plancha lateral técnica principiantes", wheel: "rueda abdominal de rodillas principiantes", stepup: "subida al step con mancuernas técnica", sbridge: "puente de glúteo a una pierna técnica", sumo: "peso muerto sumo con una mancuerna", kickback: "patada de glúteo con banda en cuadrupedia" };
+// videos de las pruebas: cada campo apunta a su ejercicio (o a una búsqueda propia)
+const TVID = { goblet: "goblet", sbl: "sbridge", sbr: "sbridge", wall: "sentadilla isométrica contra la pared técnica", push: "pushup", row: "row", plank: "plank", hr0: "test del escalón 3 minutos step test", reach: "test de flexibilidad sentado sit and reach en casa", waist: "cómo medir cintura y cadera correctamente" };
+function tvidBtn(f) {
+  const t = TVID[f]; if (!t) return "";
+  const url = EX[t] ? ytUrl(t) : "https://www.youtube.com/results?search_query=" + encodeURIComponent(t);
+  return ' <a href="' + url + '" target="_blank" rel="noopener" style="color:var(--deep);font-weight:800;text-decoration:none;white-space:nowrap">▶ video</a>';
+}
 function ytUrl(ex) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(YT[ex] || EX[ex].n + " técnica"); }
 const WARM = ["1 min marchando en el sitio", "8 gato-vaca en 4 apoyos", "10 puentes de glúteo", "10 sentadillas al aire lentas", "10 círculos de brazos hacia cada lado", "8 giros de tronco de pie"];
 const COOL = ["Cadera: rodilla en el piso, la otra pierna adelante, 30 s por lado", "Parte de atrás de la pierna: sentada, pierna estirada, 30 s por lado", "Pecho: brazo en el marco de una puerta, 30 s por lado", "Postura del niño: 30 s respirando"];
@@ -405,7 +412,7 @@ function testHTML(key, ds, info) {
   let h = '<div class="card">' + T.info.map(function (x) { return '<p class="sm" style="margin:4px 0;color:var(--mu2)">' + esc(x) + "</p>"; }).join("") + "</div>";
   h += '<div class="card">' + T.fields.map(function (f) {
     if (f[2] === "pv") return '<div class="fld"><div class="lbl">' + esc(f[1]) + '</div><select class="inp" id="t-' + f[0] + '">' + PUV.map(function (x, i) { return '<option value="' + i + '"' + (String(v[f[0]]) === String(i) ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></div>";
-    return '<div class="fld"><div class="lbl">' + esc(f[1]) + ' · <span style="font-weight:500">' + f[2] + '</span></div><input class="inp" id="t-' + f[0] + '" inputmode="decimal" value="' + esc(v[f[0]] != null ? v[f[0]] : "") + '"></div>';
+    return '<div class="fld"><div class="lbl">' + esc(f[1]) + ' · <span style="font-weight:500">' + f[2] + '</span>' + tvidBtn(f[0]) + '</div><input class="inp" id="t-' + f[0] + '" inputmode="decimal" value="' + esc(v[f[0]] != null ? v[f[0]] : "") + '"></div>';
   }).join("") + '<button class="btn' + (saved ? " done" : "") + '" onclick="saveTest(\'' + key + "'," + r + ",'" + ds + '\')">' + (saved ? "✓ Guardada · toca para corregir" : "Guardar prueba") + "</button></div>";
   if (r > 0 && S.tests[0] && S.tests[0].vals) h += '<p class="sm mu" style="margin:0 4px 10px">Al guardar, en Progreso ves la comparación con tu primera prueba.</p>';
   return h;
