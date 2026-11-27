@@ -49,6 +49,21 @@ nav button.on{color:var(--deep)}
 .bon img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--or);flex-shrink:0}
 .bon p{font-size:13.5px;line-height:1.45;color:var(--mu2)}
 .bon b{color:var(--tx)}
+.zone{font-size:12px;font-weight:800;color:var(--mu);letter-spacing:.7px;margin:18px 4px 8px}
+.wb{background:var(--c1);border:2px solid var(--or);border-radius:22px;overflow:hidden;margin-bottom:6px}
+.wbh{background:var(--or);color:var(--orInk);padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.wbh .f{font-size:12px;font-weight:700;opacity:.75}
+.wbh h1{font-size:25px;font-weight:800;line-height:1.08;margin:3px 0 2px;letter-spacing:-.4px}
+.wbh p{font-size:13px;opacity:.85}
+.chg{background:var(--bg);color:var(--deep);border:none;border-radius:12px;padding:8px 11px;font-weight:800;font-size:12.5px;white-space:nowrap;flex-shrink:0}
+.wbb{padding:10px 12px 14px}
+.wbb .ex,.wbb .list,.wbb .card{background:var(--bg)}
+.stp{font-weight:800;font-size:14.5px;margin:14px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.stp b{color:var(--deep)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--c1);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left}
+.tile small{display:block;font-size:11.5px;color:var(--mu);font-weight:700}
+.tile b{font-size:15.5px;font-weight:800}
 .hero{background:var(--or);color:var(--orInk);border-radius:22px;padding:16px;margin-bottom:12px}
 .hero .f{font-size:12px;font-weight:700;opacity:.75}
 .hero h1{font-size:28px;font-weight:800;line-height:1.05;margin:4px 0 4px;letter-spacing:-.4px}
@@ -210,9 +225,9 @@ const PAUSA = ["Gato-vaca: 8 lentos", "Rodilla en el piso, empuja la cadera adel
 // PRUEBAS · al inicio y en las semanas 4, 8, 12 y 16
 const TESTS = {
   T1: { n: "Prueba de piernas", sub: "Unos 30 min", fields: [["goblet", "Sentadillas goblet con 1 disco de 5 kg a cada lado (máximo 30)", "reps"], ["sbl", "Puente a una pierna · izquierda", "reps"], ["sbr", "Puente a una pierna · derecha", "reps"], ["wall", "Sentadilla contra la pared", "segundos"]],
-    info: ["Calienta 5 min (abajo). Descansa 3 min entre prueba y prueba.", "Cuenta solo las repeticiones con buena técnica. Paras cuando se pierde la técnica o al llegar al máximo.", "Sentadilla contra la pared: espalda en la pared, muslos paralelos al piso. Si te duelen las rodillas, sáltala."] },
+    info: ["Descansa 3 min entre prueba y prueba.", "Cuenta solo las repeticiones con buena técnica. Paras cuando se pierde la técnica o al llegar al máximo.", "Sentadilla contra la pared: espalda en la pared, muslos paralelos al piso. Si te duelen las rodillas, sáltala."] },
   T2: { n: "Prueba de tren superior", sub: "Unos 25 min", fields: [["push", "Flexiones seguidas", "reps"], ["pushv", "Versión de las flexiones", "pv"], ["row", "Remo a un brazo con 1 disco de 5 kg a cada lado (el brazo más débil)", "reps"], ["plank", "Plancha", "segundos"]],
-    info: ["Calienta 5 min. Descansa 3 min entre pruebas.", "Flexiones: elige la versión más difícil en la que hagas al menos 3 bien hechas.", "Plancha: paras cuando la cadera se hunde."] },
+    info: ["Descansa 3 min entre pruebas.", "Flexiones: elige la versión más difícil en la que hagas al menos 3 bien hechas.", "Plancha: paras cuando la cadera se hunde."] },
   T3: { n: "Prueba de corazón y medidas", sub: "Unos 20 min", fields: [["hr0", "Pulso al terminar los 3 minutos", "lpm"], ["hr1", "Pulso 1 minuto después", "lpm"], ["reach", "Tocarse los pies: cm que faltan (−) o sobran (+)", "cm"], ["kg", "Peso en ayunas", "kg"], ["waist", "Cintura (a la altura del ombligo)", "cm"], ["hip", "Cadera (la parte más ancha)", "cm"]],
     info: ["Subidas al step 3 minutos seguidos: sube-sube-baja-baja al ritmo de un metrónomo de 96 (búscalo en YouTube: \"metronome 96 bpm\"). Son 24 subidas por minuto.", "Con el Apple Watch puesto: anota el pulso apenas terminas y otra vez 1 minuto después, sentada. Cuanto más baja, mejor está tu corazón.", "Tocarse los pies: sentada en el piso, piernas estiradas, estírate hacia adelante. Mide con una regla cuánto te falta o te sobra.", "Medidas en la mañana, en ayunas. La foto es opcional y se queda solo en tu teléfono."] }
 };
@@ -370,42 +385,56 @@ function bonitaMsg(ds) {
 }
 function renderHoy() {
   const ds = viewDate, d = pd(ds), info = dayInfo(ds), isT = ds === todayS();
+  const canPick = !info.end && ds >= todayS() && !(info.s && S.done[ds]);
   let h = '<div class="datebar"><button onclick="go(-1)">‹</button><div class="d">' + DF[dow(ds)] + " " + d.getDate() + " " + MN[d.getMonth()] + "<small>" + (isT ? "Hoy" : '<a onclick="viewDate=todayS();renderHoy()">Volver a hoy</a>') + '</small></div><button onclick="go(1)">›</button></div>';
   h += '<div class="bon"><img src="bonita-480.jpg" alt=""><p><b>Bonita dice:</b> ' + esc(bonitaMsg(ds)) + "</p></div>";
-  if (info.end) { h += '<div class="hero"><div class="f">16 semanas</div><h1>¡Terminaste!</h1><p>Mira en Progreso todo lo que cambiaste.</p></div>'; }
-  else if (info.wk0 && info.rest) {
-    h += '<div class="hero"><div class="f">Semana 0 · pruebas</div><h1>' + (info.waiting ? "Pruebas listas" : "Descanso") + "</h1><p>" + (info.waiting ? "Tu plan empieza el lunes " + fdate(S.start) + ". Mientras tanto, camina y haz la pausa de espalda." : "Día sin prueba.") + "</p></div>";
-  } else if (info.rest) {
-    h += '<div class="hero"><div class="f">Semana ' + (info.wi.w + 1) + " · " + PHASES[info.wi.ph - 1][0] + '</div><h1>Descanso</h1><p>' + esc(info.why || (info.wp.real.length >= 3 ? "Ya hiciste tus 3 sesiones: descansa o haz la opcional." : "Si hoy sí puedes, elige una sesión abajo.")) + "</p></div>";
-  } else h += sessionHTML(info, ds);
-  if (info.wi || info.wk0) h += weekHTML(info, ds);
-  if (!info.end && ds >= todayS() && !(info.s && S.done[ds])) h += '<button class="btn2" style="width:100%;margin-bottom:12px" onclick="pickModal(\'' + ds + '\')">Prefiero otra sesión hoy</button>';
-  h += pausaHTML(ds) + protHTML(ds);
-  h += '<div class="card sm mu">💧 Toma 2 litros de agua al día, más en los días de entreno. Ayuda con los calambres; si te dan seguido, consúltalo con un médico.</div>';
+  // ZONA 1 · el entreno del día, en un solo bloque
+  h += '<div class="zone">' + (isT ? "TU ENTRENO DE HOY" : "TU ENTRENO DE ESTE DÍA") + "</div>";
+  const head = function (f, t, sub, btn) { return '<div class="wb"><div class="wbh"><div><div class="f">' + f + "</div><h1>" + esc(t) + "</h1>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + "</div>" + (btn && canPick ? '<button class="chg" onclick="pickModal(\'' + ds + '\')">' + btn + "</button>" : "") + '</div><div class="wbb">'; };
+  if (info.end) h += head("16 semanas", "¡Terminaste!", "Mira en Progreso todo lo que cambiaste.") + "</div></div>";
+  else if (info.wk0 && info.rest) h += head("Semana 0 · pruebas", info.waiting ? "Pruebas listas" : "Descanso", "", "") + '<p class="sm" style="color:var(--mu2)">' + (info.waiting ? "Tu plan empieza el lunes " + fdate(S.start) + ". Mientras tanto, camina y haz la pausa de espalda (abajo)." : "Día sin prueba.") + "</p></div></div>";
+  else if (info.rest) h += head("Semana " + (info.wi.w + 1) + " · " + PHASES[info.wi.ph - 1][0], "Descanso", "", "↔ Entrenar hoy") + '<p class="sm" style="color:var(--mu2)">' + esc(info.why || (info.wp.real.length >= 3 ? "Ya hiciste tus 3 sesiones: descansa o haz la caminata opcional." : "Hoy descansas. Si sí puedes entrenar, toca \"Entrenar hoy\" arriba.")) + "</p></div></div>";
+  else h += sessionHTML(info, ds, head);
+  // ZONA 2 · el resto del día, en cuadritos
+  h += '<div class="zone">TU DÍA</div><div class="tiles">';
+  const wk = weekTile(info), g = Math.round(protOf(ds)), pz = S.pausa[ds] || 0;
+  h += '<button class="tile" onclick="weekModal(\'' + ds + '\')"><small>' + wk[0] + "</small><b>" + wk[1] + "</b></button>";
+  h += '<button class="tile" onclick="protModal(\'' + ds + '\')"><small>Proteína</small><b>' + g + " / " + PROT + " g" + (g >= PROT ? " ✓" : "") + "</b></button>";
+  h += '<button class="tile" onclick="pausaModal(\'' + ds + '\')"><small>Pausa de espalda</small><b>' + (pz ? "✓ Hecha" + (pz > 1 ? " ×" + pz : "") : "Hacer · 3 min") + "</b></button>";
+  h += '<button class="tile" onclick="aguaModal()"><small>Agua</small><b>2 litros</b></button></div>';
   $("p-hoy").innerHTML = h;
   hdr();
 }
 function go(n) { viewDate = addD(viewDate, n); renderHoy(); $("p-hoy").scrollTop = 0; }
-function sessionHTML(info, ds) {
+function sessionHTML(info, ds, head) {
   const s = info.s, wi = info.wi || weekInfo(0), done = S.done[ds] === s.key;
-  let h = '<div class="hero"><div class="f">' + (info.wk0 ? "Semana 0 · pruebas" : "Semana " + (wi.w + 1) + " · " + PHASES[wi.ph - 1][0]) + "</div><h1>" + esc(s.t) + "</h1><p>" + esc(s.sub) + (s.opt || s.test ? "" : " · 45 min") + "</p></div>";
-  h += '<details class="list"><summary>Calentamiento <span>5 min ▾</span></summary>' + WARM.map(function (x) { return '<div class="li">' + esc(x) + "</div>"; }).join("") + "</details>";
-  if (s.test) h += testHTML(s.key, ds, info);
-  else if (s.opt) h += '<div class="card"><p style="font-weight:700">20-30 min de caminata</p><p class="sm mu" style="margin-top:4px">Ritmo en el que puedas hablar. Si llueve, sube y baja el step a ritmo suave mientras ves una serie.</p><p style="font-weight:700;margin-top:10px">Después, la pausa de espalda larga</p><p class="sm mu">Haz la Pausa Bonita (abajo) dos veces.</p></div>';
-  else {
-    h += '<div class="sec">Ejercicios <small>toca para ver cómo se hace</small></div>';
-    s.list.forEach(function (it) {
+  const stp = function (n, t, r) { return '<div class="stp"><span><b>' + n + "</b> · " + t + "</span>" + (r ? '<span class="sm mu">' + r + "</span>" : "") + "</div>"; };
+  const warm = '<details class="list"><summary>Ver los ejercicios <span>▾</span></summary>' + WARM.map(function (x) { return '<div class="li">' + esc(x) + "</div>"; }).join("") + "</details>";
+  const cool = '<details class="list"><summary>Ver los estiramientos <span>▾</span></summary>' + COOL.map(function (x) { return '<div class="li">' + esc(x) + "</div>"; }).join("") + "</details>";
+  let h = head(info.wk0 ? "Semana 0 · pruebas" : "Semana " + (wi.w + 1) + " · " + PHASES[wi.ph - 1][0] + (s.opt || s.test ? "" : " · 45 min"), s.t, s.sub, "↔ Cambiar");
+  if (s.test) {
+    h += stp(1, "Calentamiento", "5 min") + warm + stp(2, "La prueba") + testHTML(s.key, ds, info) + stp(3, "Estiramiento", "3 min") + cool;
+    return h + "</div></div>";
+  }
+  if (s.opt) {
+    h += stp(1, "Caminata", "20-30 min") + '<p class="sm" style="color:var(--mu2);margin:0 2px 6px">Ritmo en el que puedas hablar. Si llueve, sube y baja el step a ritmo suave mientras ves una serie.</p>';
+    h += stp(2, "Pausa de espalda larga", "6 min") + '<p class="sm" style="color:var(--mu2);margin:0 2px 6px">La Pausa Bonita dos veces seguidas (abajo, en "Tu día").</p>';
+  } else {
+    const n = s.list.length, ok = s.list.filter(function (it) { return ((S.logs[ds] || {})[it.ex] || {}).v; }).length;
+    h += '<div class="bar" style="margin-top:2px"><i style="width:' + Math.round(ok / n * 100) + '%;background:var(--ok)"></i></div><p class="sm mu" style="margin:0 2px 4px">' + ok + " de " + n + " ejercicios marcados</p>";
+    h += stp(1, "Calentamiento", "5 min") + warm + stp(2, "Ejercicios", "toca ⓘ para ver cómo");
+    s.list.forEach(function (it, i) {
       const p = presc(it, wi, ds), lg = (S.logs[ds] || {})[it.ex] || {}, E = EX[it.ex];
       const nxt = lg.v === "y" ? step(E, p.st, true) : null;
-      h += '<div class="ex"><div class="top" onclick="tech(\'' + it.ex + '\')"><div><div class="n">' + esc(E.n) + (E.knee ? " · rodillas" : "") + '</div><div class="s">' + esc(p.txt) + "</div>" + (p.ld ? '<div class="ld">' + esc(p.ld) + "</div>" : "") + '</div><div class="q">ⓘ</div></div>' +
+      h += '<div class="ex"><div class="top" onclick="tech(\'' + it.ex + '\')"><div><div class="n">' + (i + 1) + ". " + esc(E.n) + (E.knee ? " · rodillas" : "") + '</div><div class="s">' + esc(p.txt) + "</div>" + (p.ld ? '<div class="ld">' + esc(p.ld) + "</div>" : "") + '</div><div class="q">ⓘ</div></div>' +
         '<div class="ok3"><button class="' + (lg.v === "y" ? "y" : "") + '" onclick="mark(\'' + ds + "','" + it.ex + "','y')\">✓ Completé todo</button><button class=\"" + (lg.v === "n" ? "n" : "") + '" onclick="mark(\'' + ds + "','" + it.ex + "','n')\">✗ No completé</button></div>" +
         (nxt && (nxt.r !== p.st.r || nxt.l !== p.st.l) ? '<div class="up">La próxima vez: ' + esc(nxt.r + (E.time ? " s" : "") + (nxt.l !== p.st.l ? " · " + loadTxt(it.ex, nxt) : "")) + "</div>" : "") + "</div>";
     });
-    if (s.fin) h += '<div class="card"><p style="font-weight:700">' + esc(s.fin) + '</p><p class="sm mu" style="margin-top:4px">Si hoy te duelen las rodillas, cambia la sentadilla al aire por puente de glúteo.</p></div>';
+    if (s.fin) h += stp(3, "Final", "") + '<div class="card"><p style="font-weight:700">' + esc(s.fin.replace(/^Final · /, "")) + '</p><p class="sm mu" style="margin-top:4px">Si hoy te duelen las rodillas, cambia la sentadilla al aire por puente de glúteo.</p></div>';
+    h += stp(s.fin ? 4 : 3, "Estiramiento", "3 min") + cool;
   }
-  h += '<details class="list"><summary>Estiramiento <span>3 min ▾</span></summary>' + COOL.map(function (x) { return '<div class="li">' + esc(x) + "</div>"; }).join("") + "</details>";
-  if (!s.test) h += done ? '<button class="btn done" onclick="undoDone(\'' + ds + '\')">✓ Sesión hecha · toca para deshacer</button>' : '<button class="btn" onclick="setDone(\'' + ds + "','" + s.key + '\')">Terminé la sesión 🐾</button>';
-  return h + '<div style="height:12px"></div>';
+  h += '<div style="height:6px"></div>' + (done ? '<button class="btn done" onclick="undoDone(\'' + ds + '\')">✓ Sesión hecha · toca para deshacer</button>' : '<button class="btn" onclick="setDone(\'' + ds + "','" + s.key + '\')">Terminé la sesión 🐾</button>');
+  return h + "</div></div>";
 }
 function testHTML(key, ds, info) {
   const T = TESTS[key], r = info.wi ? info.wi.round : 0, saved = (S.tests[r] || {})[key], v = (S.tests[r] || {}).vals || {};
@@ -428,10 +457,19 @@ function saveTest(key, r, ds) {
   else toast("Prueba guardada 🐾");
   touch(); renderHoy();
 }
-function weekHTML(info, ds) {
-  if (info.wk0) { const d = testsDone(0); return '<div class="card"><div class="row sp"><b>Pruebas de inicio</b><span class="sm mu">' + d.length + " de 3</span></div><div class=\"keys\">" + ["T1", "T2", "T3"].map(function (k) { return '<span class="key' + (d.indexOf(k) >= 0 ? " y" : "") + '">' + (d.indexOf(k) >= 0 ? "✓ " : "") + TESTS[k].n.replace("Prueba de ", "") + "</span>"; }).join("") + "</div></div>"; }
-  const wp = info.wp, extra = Object.keys(S.done).filter(function (d) { const w = posOf(d); return w && w.w === wp.wi.w && S.done[d] === "D"; }).length;
-  return '<div class="card"><div class="row sp"><b>Esta semana</b><span class="sm mu">' + wp.real.length + " de 3" + (extra ? " · + opcional" : "") + '</span></div><div class="keys">' + wp.keys.map(function (k) { const y = wp.real.indexOf(k) >= 0; return '<span class="key' + (y ? " y" : "") + '">' + (y ? "✓ " : "") + (TESTS[k] ? TESTS[k].n.replace("Prueba de ", "Prueba ") : KEYS[k].n) + "</span>"; }).join("") + '<span class="key' + (extra ? " y" : "") + '">' + (extra ? "✓ " : "") + "Caminata (opcional)</span></div></div>";
+function weekTile(info) {
+  if (info.wk0) return ["Pruebas de inicio", testsDone(0).length + " de 3" + (testsDone(0).length === 3 ? " ✓" : "")];
+  if (!info.wp) return ["Semana", "—"];
+  return ["Esta semana", info.wp.real.length + " de 3" + (info.wp.real.length >= 3 ? " ✓" : "")];
+}
+function weekModal(ds) {
+  const info = dayInfo(ds); let h;
+  if (info.wk0 || !info.wp) { const d = testsDone(0); h = '<p class="sm mu" style="margin-bottom:8px">Una prueba por día, en el orden que quieras.</p><div class="keys">' + ["T1", "T2", "T3"].map(function (k) { return '<span class="key' + (d.indexOf(k) >= 0 ? " y" : "") + '">' + (d.indexOf(k) >= 0 ? "✓ " : "") + TESTS[k].n + "</span>"; }).join("") + "</div>"; }
+  else {
+    const wp = info.wp, extra = Object.keys(S.done).filter(function (d) { const w = posOf(d); return w && w.w === wp.wi.w && S.done[d] === "D"; }).length;
+    h = '<p class="sm mu" style="margin-bottom:8px">3 sesiones el día que puedas, más la caminata si te provoca.</p><div class="keys">' + wp.keys.map(function (k) { const y = wp.real.indexOf(k) >= 0; return '<span class="key' + (y ? " y" : "") + '">' + (y ? "✓ " : "") + (TESTS[k] ? TESTS[k].n : KEYS[k].n) + "</span>"; }).join("") + '<span class="key' + (extra ? " y" : "") + '">' + (extra ? "✓ " : "") + "Caminata (opcional)</span></div>";
+  }
+  openModal(info.wk0 || !info.wp ? "Pruebas de inicio" : "Esta semana", h + '<button class="btn" style="margin-top:16px" onclick="closeModal();show(\'plan\')">Ver el plan completo</button>');
 }
 function pickModal(ds) {
   const wi = posOf(ds), keys = wi ? keysOf(wi).concat(["D"]) : ["T1", "T2", "T3"];
@@ -442,21 +480,23 @@ function mark(ds, ex, v) { S.logs[ds] = S.logs[ds] || {}; const old = (S.logs[ds
 function setDone(ds, k) { S.done[ds] = k; touch(); toast("¡Bien hecho! 🐾"); renderHoy(); $("p-hoy").scrollTop = 0; }
 function undoDone(ds) { delete S.done[ds]; touch(); renderHoy(); }
 function keepScroll(fn) { const y = $("p-hoy").scrollTop; fn(); $("p-hoy").scrollTop = y; }
-function pausaHTML(ds) {
+function pausaBody(ds) {
   const n = S.pausa[ds] || 0;
-  return '<details class="list"><summary>🐾 Pausa Bonita · espalda <span>3 min ▾</span></summary><p class="sm mu" style="padding:8px 0 2px">Para los días que pasas mucho tiempo sentada. Hazla cuando quieras, incluso en el trabajo.</p>' + PAUSA.map(function (x) { return '<div class="li">' + esc(x) + "</div>"; }).join("") + '<div style="padding:10px 0"><button class="btn2" style="width:100%" onclick="pausaDone(\'' + ds + '\')">' + (n ? "✓ Hecha " + n + (n > 1 ? " veces" : " vez") + " hoy · otra" : "La hice") + "</button></div></details>";
+  return '<p class="sm mu" style="margin-bottom:6px">Para los días que pasas mucho tiempo sentada. Hazla cuando quieras, incluso en el trabajo.</p><div class="list">' + PAUSA.map(function (x) { return '<div class="li">' + esc(x) + "</div>"; }).join("") + '</div><button class="btn" onclick="pausaDone(\'' + ds + '\')">' + (n ? "✓ Hecha " + n + (n > 1 ? " veces" : " vez") + " hoy · sumar otra" : "La hice 🐾") + "</button>";
 }
-function pausaDone(ds) { S.pausa[ds] = (S.pausa[ds] || 0) + 1; touch(); keepScroll(renderHoy); toast("Tu espalda te lo agradece 🐾"); }
+function pausaModal(ds) { openModal("Pausa Bonita · espalda", pausaBody(ds)); }
+function aguaModal() { openModal("Agua", '<p style="color:var(--mu2)">Toma unos 2 litros al día, y un poco más los días de entreno. Ten una botella a la vista mientras trabajas.</p><div class="care">Tomar suficiente agua ayuda con los calambres. Si te dan seguido, consúltalo con un médico.</div>'); }
+function pausaDone(ds) { S.pausa[ds] = (S.pausa[ds] || 0) + 1; touch(); keepScroll(renderHoy); $("mbody").innerHTML = pausaBody(ds); toast("Tu espalda te lo agradece 🐾"); }
 
 // PROTEÍNA
 function protOf(ds) { const p = S.prot[ds] || {}; return FOOD.reduce(function (s, f) { return s + (p[f[0]] || 0) * f[3]; }, 0); }
-function protHTML(ds) {
+function protBody(ds) {
   const g = Math.round(protOf(ds)), p = S.prot[ds] || {}, pct = Math.min(100, Math.round(g / PROT * 100));
-  let h = '<div class="sec">Proteína de hoy <small><a onclick="guide()" style="color:var(--deep)">¿Cómo funciona?</a></small></div><div class="card"><div class="row sp"><b style="font-size:20px">' + g + " / " + PROT + ' g</b><span class="sm mu">' + (g >= PROT ? "¡Meta cumplida! 🐾" : "te faltan " + (PROT - g) + " g") + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><p class="sm mu">Calorías: unas ' + KCAL + " al día.</p>";
-  h += '<details style="margin-top:8px"><summary style="list-style:none;font-weight:700;color:var(--deep);cursor:pointer">Agregar lo que comiste ▾</summary>' + FOOD.map(function (f) { const n = p[f[0]] || 0; return '<div class="food"><div class="t">' + f[1] + "<small>" + f[2] + " = " + f[3] + ' g</small></div><div class="cnt"><button onclick="food(\'' + ds + "','" + f[0] + "',-1)\">−</button><b>" + (n % 1 ? (Math.floor(n) || "") + "½" : n) + '</b><button onclick="food(\'' + ds + "','" + f[0] + "',0.5)\">½</button><button onclick=\"food('" + ds + "','" + f[0] + "',1)\">+</button></div></div>"; }).join("") + "</details></div>";
-  return h;
+  return '<div class="row sp"><b style="font-size:22px">' + g + " / " + PROT + ' g</b><span class="sm mu">' + (g >= PROT ? "¡Meta cumplida! 🐾" : "te faltan " + (PROT - g) + " g") + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><p class="sm mu">Calorías: unas ' + KCAL + ' al día · <a onclick="guide()" style="color:var(--deep);font-weight:700">¿Cómo funciona?</a></p><div class="list" style="margin-top:10px">' +
+    FOOD.map(function (f) { const n = p[f[0]] || 0; return '<div class="food"><div class="t">' + f[1] + "<small>" + f[2] + " = " + f[3] + ' g</small></div><div class="cnt"><button onclick="food(\'' + ds + "','" + f[0] + "',-1)\">−</button><b>" + (n % 1 ? (Math.floor(n) || "") + "½" : n) + '</b><button onclick="food(\'' + ds + "','" + f[0] + "',0.5)\">½</button><button onclick=\"food('" + ds + "','" + f[0] + "',1)\">+</button></div></div>"; }).join("") + "</div>";
 }
-function food(ds, k, n) { S.prot[ds] = S.prot[ds] || {}; S.prot[ds][k] = Math.max(0, (S.prot[ds][k] || 0) + n); touch(); keepScroll(renderHoy); const det = $("p-hoy").querySelectorAll(".card details"); det.forEach(function (x) { x.open = true; }); }
+function protModal(ds) { openModal("Proteína de hoy", protBody(ds)); }
+function food(ds, k, n) { S.prot[ds] = S.prot[ds] || {}; S.prot[ds][k] = Math.max(0, (S.prot[ds][k] || 0) + n); touch(); keepScroll(renderHoy); const mb = $("mbody"), y = mb.scrollTop; mb.innerHTML = protBody(ds); mb.scrollTop = y; }
 function guide() {
   openModal("Contar proteína en 3 pasos", '<ol><li><b>Cada vez que comas</b>, abre "Agregar lo que comiste" y toca <b>+</b> en lo que comiste. Si comiste media porción, toca <b>½</b>.</li><li><b>Tu mano es la medida:</b> una porción de pollo o carne del tamaño de tu palma son unos 100 g.</li><li><b>Proteína en cada comida:</b> huevos en el desayuno, carne o pollo en el almuerzo, yogur o queso en las onces, y algo en la comida. Así llegas a ' + PROT + ' g sin esfuerzo.</li></ol><div class="care">¿Por qué 100 g? Para bajar grasa sin perder músculo, lo ideal es 1,6–2 g por kg de peso. Con 59 kg, 100 g es tu número.</div><button class="btn" style="margin-top:14px" onclick="closeModal()">Entendido 🐾</button>');
   S.guide = true; save();
