@@ -173,7 +173,9 @@ details>summary::-webkit-details-marker{display:none}
 //  Cuidado: espalda (mucho tiempo sentada), rodillas (con mucho ejercicio), calambres
 //  Semana 0 = pruebas. Luego 16 semanas: 3 sesiones clave (A, B, C) + D opcional, cualquier día.
 // ═══════════════════════════════════════════
-const LS = "bonisfit_v1";
+// ?ver=1 : modo solo ver (para Felipe). Lee la hoja de su hermana pero nunca escribe en ella.
+const RO = (function () { try { return new URL(location.href).searchParams.get("ver") === "1"; } catch (e) { return false; } })();
+const LS = RO ? "bonisfit_ver" : "bonisfit_v1";
 const WEEKS = 16;
 const DF = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const MN = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
@@ -652,16 +654,29 @@ let _pt = null;
 function schedPush() { clearTimeout(_pt); _pt = setTimeout(push, 2500); }
 function stateOut() { const o = JSON.parse(JSON.stringify(S)); delete o.conn; delete o.pushed; return o; }
 async function push() {
-  const c = connParts(); if (!c) return;
+  const c = connParts(); if (!c || RO) return;
   try { const r = await fetch(c.url, { method: "POST", body: JSON.stringify({ k: c.k, a: "save", state: stateOut() }) }).then(function (x) { return x.json(); }); if (r && r.ok) { S.pushed = String(Date.now()); save(); } } catch (e) {}
 }
 async function pull() {
-  const c = connParts(); if (!c) return;
+  const c = connParts(); if (!c) return false;
   try {
     const r = await fetch(c.url + "?a=data&k=" + encodeURIComponent(c.k)).then(function (x) { return x.json(); });
-    if (r && r.ok && r.state && (r.state.at || 0) > (S.at || 0)) { const keep = { conn: S.conn, pushed: S.pushed }; S = Object.assign({}, DEF, r.state, keep); save(); _wk = {}; render(); }
+    if (r && r.ok && r.state && (RO || (r.state.at || 0) > (S.at || 0))) { const keep = { conn: S.conn, pushed: S.pushed }; S = Object.assign({}, DEF, r.state, keep); save(); _wk = {}; render(); }
     else if (r && r.ok && (S.at || 0) > ((r.state || {}).at || 0)) push();
-  } catch (e) {}
+    return !!(r && r.ok && (!RO || r.state));
+  } catch (e) { return false; }
+}
+// Modo solo ver: tapa la pantalla hasta que llegan sus datos, para no ver la semana 0 vacía
+function roCover(msg, retry) {
+  let d = $("rocover");
+  if (!msg) { if (d) d.remove(); return; }
+  if (!d) { d = document.createElement("div"); d.id = "rocover"; d.style.cssText = "position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center"; document.body.appendChild(d); }
+  d.innerHTML = '<div style="font-weight:800;font-size:16px">' + msg + "</div>" + (retry ? '<button class="btn" style="max-width:260px" onclick="roLoad()">Intentar otra vez</button>' : '<div class="sm" style="color:var(--mu2)">Solo ver · nada se guarda en su hoja</div>');
+}
+function roLoad() {
+  if (!connParts()) { roCover("Este link no trae la conexión a la hoja de BonisFit."); return; }
+  roCover("Cargando los datos de BonisFit…");
+  pull().then(function (ok) { roCover(ok ? "" : "No pude leer la hoja. Revisa el internet.", !ok); });
 }
 function saveConn() { S.conn = normConn($("conn").value); save(); keepConn(); toast(connParts() ? "Conectada · sincronizando" : "Código no válido"); pull().then(renderAj); }
 // el código viaja en el enlace (?c=) para que el ícono de inicio lo recuerde
@@ -679,9 +694,10 @@ function hdr() {
 (function () {
   try { const c = new URL(location.href).searchParams.get("c"); if (c && !S.conn) { S.conn = normConn(c); save(); } } catch (e) {}
   keepConn(); render();
+  if (RO) { S.guide = true; const b = document.createElement("div"); b.textContent = "Solo ver · nada se guarda en la hoja de BonisFit"; b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:50;background:#7A3A0E;color:#fff;font:700 12px Manrope,sans-serif;text-align:center;padding:4px"; document.body.appendChild(b); }
   setTimeout(function () { $("splash").classList.add("out"); }, 1300);
   if (!S.guide && !S.start) setTimeout(function () { openModal("¡Hola! Soy Bonita 🐾", '<p style="color:var(--mu2)">Esta es tu app. Así funciona:</p><ol><li><b>Esta semana</b> haces 3 pruebas cortas, una por día, para saber dónde empiezas.</li><li><b>Después</b>, 16 semanas con 3 sesiones de 45 minutos el día que puedas. La app te dice qué hacer y con qué peso.</li><li><b>Al terminar cada ejercicio</b> marca si lo completaste: así la app sabe cuándo subirte el peso.</li><li><b>Anota tu proteína</b>: es lo que más te ayuda a ver cambios.</li></ol><button class="btn" style="margin-top:12px" onclick="closeModal();guide()">Empezar 🐾</button>'); }, 1500);
-  pull();
+  if (RO) roLoad(); else pull();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { if (viewDate !== todayS() && tab === "hoy") viewDate = todayS(); _wk = {}; render(); pull(); } });
 })();
