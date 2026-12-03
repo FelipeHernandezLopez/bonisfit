@@ -692,7 +692,7 @@ function hdr() {
 
 // ARRANQUE
 (function () {
-  try { const c = new URL(location.href).searchParams.get("c"); if (c && !S.conn) { S.conn = normConn(c); save(); } } catch (e) {}
+  try { const c = new URL(location.href).searchParams.get("c"); if (c && (RO || !S.conn || !connParts())) { S.conn = normConn(c); save(); }   // solo ver: manda siempre el link que se abre } catch (e) {}
   keepConn(); render();
   if (RO) { S.guide = true; const b = document.createElement("div"); b.textContent = "Solo ver · nada se guarda en la hoja de BonisFit"; b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:50;background:#7A3A0E;color:#fff;font:700 12px Manrope,sans-serif;text-align:center;padding:4px"; document.body.appendChild(b); }
   setTimeout(function () { $("splash").classList.add("out"); }, 1300);
