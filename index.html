@@ -252,6 +252,9 @@ const BONITA = ["Hoy entrenas y yo te miro desde mi cama. Luego me sacas a pasea
 
 const DEF = { at: 0, conn: "", start: "", done: {}, logs: {}, tests: {}, prot: {}, body: [], dayPick: {}, guide: false, pausa: {} };
 let S = load(), tab = "hoy", viewDate = todayS();
+// RELOJ (7 dic): lo que manda el Atajo "BonisFit Reloj" desde la app Salud. Vive en la hoja (pestaña Reloj); aquí solo se lee.
+let H = (function () { try { return JSON.parse(localStorage.getItem(LS + "_reloj") || "{}"); } catch (e) { return {}; } })();
+const PASOS_CAMINAR = 8000, ATAJO = "BonisFit Reloj";
 function load() { try { const p = JSON.parse(localStorage.getItem(LS) || "{}"); const o = Object.assign({}, DEF, p); ["done", "logs", "tests", "prot", "dayPick", "pausa"].forEach(function (k) { o[k] = o[k] || {}; }); o.body = o.body || []; return o; } catch (e) { return JSON.parse(JSON.stringify(DEF)); } }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
 function touch() { S.at = Date.now(); save(); schedPush(); _wk = {}; }
@@ -413,6 +416,7 @@ function renderHoy() {
   h += '<button class="tile" onclick="weekModal(\'' + ds + '\')"><small>' + wk[0] + "</small><b>" + wk[1] + "</b></button>";
   h += '<button class="tile" onclick="pausaModal(\'' + ds + '\')"><small>Pausa de espalda</small><b>' + (pz ? "✓ Hecha" + (pz > 1 ? " ×" + pz : "") : "Hacer · 3 min") + "</b></button>";
   h += '<button class="tile" style="grid-column:1/-1" onclick="aguaModal()"><small>Agua</small><b>2 litros</b></button></div>';
+  h += relojHTML(ds);
   h += '<div style="height:8px"></div>' + protHTML(ds) + '<p class="sm mu" style="margin:6px 4px 0">Calorías: unas ' + KCAL + ' al día · <a onclick="guide()" style="color:var(--deep);font-weight:700">¿Cómo cuento la proteína?</a></p>';
   $("p-hoy").innerHTML = h;
   hdr();
@@ -621,6 +625,16 @@ function renderProg() {
     for (let w = 0; w <= upto; w++) { const n = weekPlan(w).real.length; h += '<div class="row" style="margin:4px 0"><span class="sm" style="width:74px">Semana ' + (w + 1) + '</span><div class="bar" style="flex:1;margin:0"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></div><b class="sm" style="width:30px;text-align:right">' + n + "/3</b></div>"; }
     h += "</div>";
   }
+  // reloj: promedio por semana (lunes a domingo)
+  if (Object.keys(H).length) {
+    const days = Object.keys(H).sort(), mon = function (d) { return addD(d, -dow(d)); }, wk = {};
+    days.forEach(function (d) { const m = mon(d), o = wk[m] = wk[m] || { sl: [], rhr: [], st: [], ex: [] }; ["sl", "rhr", "st", "ex"].forEach(function (k) { if (H[d][k] != null) o[k].push(H[d][k]); }); });
+    const av = function (a, dec) { if (!a.length) return "—"; const x = a.reduce(function (p, q) { return p + q; }, 0) / a.length; return dec ? String(Math.round(x * 10) / 10).replace(".", ",") : Math.round(x).toLocaleString("es-CO"); };
+    const vo = days.filter(function (d) { return H[d].vo2 != null; });
+    h += '<div class="sec">Tu reloj <small>promedio por día de cada semana</small></div><div class="card"><table class="t"><tr><th>Semana del</th><th>Sueño h</th><th>Pulso reposo</th><th>Pasos</th><th>Min ejercicio</th></tr>' +
+      Object.keys(wk).sort().reverse().slice(0, 8).map(function (m) { const o = wk[m]; return "<tr><td>" + fdate(m) + "</td><td>" + av(o.sl, 1) + "</td><td>" + av(o.rhr) + "</td><td>" + av(o.st) + "</td><td>" + av(o.ex) + "</td></tr>"; }).join("") + "</table>" +
+      '<p class="sm mu" style="margin-top:8px">El pulso en reposo es tu medida del corazón: si baja con las semanas, estás mejorando.' + (vo.length ? " Capacidad cardiorrespiratoria (VO2 máx): " + (vo.length > 1 ? String(H[vo[0]].vo2).replace(".", ",") + " al inicio → " : "") + "<b>" + String(H[vo[vo.length - 1]].vo2).replace(".", ",") + "</b>." : "") + "</p></div>";
+  }
   // proteína 7 días
   let pd7 = []; for (let i = 0; i < 7; i++) { const g = protOf(addD(todayS(), -i)); if (g) pd7.push(g); }
   h += '<div class="sec">Proteína</div><div class="card sm">' + (pd7.length ? "Promedio de los últimos 7 días: <b>" + Math.round(pd7.reduce(function (a, b) { return a + b; }, 0) / pd7.length) + " g</b> (" + pd7.length + " días anotados, meta " + PROT + ")." : "Cuando anotes tu comida, aquí ves tu promedio.") + "</div>";
@@ -661,10 +675,36 @@ async function pull() {
   const c = connParts(); if (!c) return false;
   try {
     const r = await fetch(c.url + "?a=data&k=" + encodeURIComponent(c.k)).then(function (x) { return x.json(); });
+    if (r && r.ok && r.health) { H = r.health; try { localStorage.setItem(LS + "_reloj", JSON.stringify(H)); } catch (e) {} }
     if (r && r.ok && r.state && (RO || (r.state.at || 0) > (S.at || 0))) { const keep = { conn: S.conn, pushed: S.pushed }; S = Object.assign({}, DEF, r.state, keep); save(); _wk = {}; render(); }
     else if (r && r.ok && (S.at || 0) > ((r.state || {}).at || 0)) push();
+    if (r && r.ok && autoCaminar()) touch();
+    if (r && r.ok && tab === "hoy") renderHoy();
     return !!(r && r.ok && (!RO || r.state));
   } catch (e) { return false; }
+}
+// Días ya pasados con 8.000 pasos o más y sin otra sesión: la caminata cuenta sola (hoy no, para no tapar el entreno del día)
+function autoCaminar() {
+  if (RO || !S.start) return false; let ch = false; const t = todayS();
+  Object.keys(H).forEach(function (ds) { if (ds >= S.start && ds < t && !S.done[ds] && (H[ds].st || 0) >= PASOS_CAMINAR && posOf(ds)) { S.done[ds] = "D"; ch = true; } });
+  return ch;
+}
+function traerReloj() { location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(ATAJO); }
+function relojHTML(ds) {
+  if (!Object.keys(H).length) return "";
+  const h0 = H[ds] || {}, prev = Object.keys(H).filter(function (d) { return d <= ds; }).sort(), lastOf = function (k) { for (let i = prev.length - 1; i >= 0; i--) if (H[prev[i]][k] != null) return [H[prev[i]][k], prev[i]]; return null; };
+  const rhr = lastOf("rhr"), hrv = lastOf("hrv"), yd = H[addD(ds, -1)] || {};
+  const cell = function (l, v) { return '<div class="tile" style="padding:10px 12px"><small>' + l + "</small><b>" + v + "</b></div>"; };
+  const fmtH = function (x) { const hh = Math.floor(x), mm = Math.round((x - hh) * 60); return hh + " h" + (mm ? " " + mm : ""); };
+  let msg = "";
+  if (h0.sl != null) msg = h0.sl < 6 ? "Dormiste poco: hoy entrena sin subir peso, y si estás muy cansada haz solo la caminata." : h0.sl >= 7 ? "Dormiste bien: hoy dale con todo." : "Dormiste regular: entrena normal, sin buscar récords.";
+  let h = '<div class="sec">Tu reloj</div><div class="tiles">' + cell("Sueño anoche", h0.sl != null ? fmtH(h0.sl) : "—") + cell("Pulso en reposo", rhr ? Math.round(rhr[0]) + " lpm" : "—") +
+    cell(ds === todayS() ? "Pasos ayer" : "Pasos ese día", ds === todayS() ? (yd.st != null ? yd.st.toLocaleString("es-CO") : "—") : (h0.st != null ? h0.st.toLocaleString("es-CO") : "—")) + cell("Variabilidad (VFC)", hrv ? Math.round(hrv[0]) + " ms" : "—") + "</div>";
+  if (ds === todayS() && (h0.st || 0) >= PASOS_CAMINAR && !S.done[ds]) msg += (msg ? " " : "") + "Ya llevas " + h0.st.toLocaleString("es-CO") + " pasos: si hoy no entrenas, mañana la caminata queda marcada sola.";
+  if (msg) h += '<p class="sm" style="margin:8px 4px 0;color:var(--mu2)"><b>Bonita dice:</b> ' + esc(msg) + "</p>";
+  const at = Math.max.apply(null, Object.keys(H).map(function (d) { return +H[d].at || 0; }));
+  h += '<p class="sm mu" style="margin:6px 4px 0">' + (at ? "Actualizado " + new Date(at).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + (RO ? "" : ' · <a onclick="traerReloj()" style="color:var(--deep);font-weight:700">Traer del reloj</a>') + "</p>";
+  return h;
 }
 // Modo solo ver: tapa la pantalla hasta que llegan sus datos, para no ver la semana 0 vacía
 function roCover(msg, retry) {
